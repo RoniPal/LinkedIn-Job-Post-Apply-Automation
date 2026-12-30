@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinkedIn Hiring Post Submitter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>Hiring Post Tracker</h1>
+          <p class="subtitle">LinkedIn Posts → Sheets → Email &amp; Telegram</p>
+        </div>
+      </div>
+      <span id="serverBadge" class="badge badge-muted">Offline</span>
+    </header>
+
+    <main class="container">
+      <section class="actions-row">
+        <button id="openSearchBtn" type="button" class="btn btn-linkedin">
+          Open LinkedIn Posts (24h)
+        </button>
+        <button id="checkStatusBtn" type="button" class="btn btn-ghost">Refresh</button>
+      </section>
+
+      <section class="card activity-card">
+        <div class="card-head">
+          <span class="card-title">Last Right-Click / Run Activity</span>
+          <button id="clearLogBtn" type="button" class="link-btn">Clear</button>
+        </div>
+        <div id="liveBanner" class="live-banner state-idle">
+          <span class="live-dot"></span>
+          <span id="liveBannerText">Ready. Highlight a post → right-click → Send to Hiring Tracker.</span>
+        </div>
+        <div id="activityList" class="activity-list"></div>
+      </section>
+
+      <details id="settingsBox" class="card">
+        <summary>Local Server Settings</summary>
+        <div class="card-body">
+          <label>
+            Server URL
+            <input id="serverUrl" type="url" value="http://127.0.0.1:4000" placeholder="http://127.0.0.1:4000" />
+          </label>
+          <label>
+            Local API Token
+            <input id="apiToken" type="password" placeholder="Paste LOCAL_API_TOKEN from .env" />
+          </label>
+          <label>
+            Search Keyword
+            <input id="searchKeyword" type="text" value="react native hiring" />
+          </label>
+          <label class="checkbox-label">
+            <input id="autoProcessOnContextMenu" type="checkbox" checked />
+            Auto-process immediately after right-click Send
+          </label>
+          <button id="saveSettingsBtn" type="button" class="btn btn-secondary btn-full">Save Settings</button>
+        </div>
+      </details>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Manual Submit</span>
+          <span class="chip-muted">Draft auto-saved</span>
+        </div>
+        <form id="postForm" class="card-body">
+          <label>
+            Post Share URL <span class="opt">(optional)</span>
+            <input id="postUrl" type="url" placeholder="https://www.linkedin.com/posts/..." />
+          </label>
+          <div class="two-col">
+            <label>
+              Author / Poster
+              <input id="author" type="text" placeholder="e.g. Priya Sharma" />
+            </label>
+            <label>
+              Posted Time
+              <input id="postedAt" type="text" placeholder="e.g. 2h ago" />
+            </label>
+          </div>
+          <label>
+            Post Text <span class="req">*</span>
+            <textarea id="rawText" rows="5" placeholder="Paste the full hiring post text here..." required></textarea>
+          </label>
+
+          <div class="btn-row">
+            <button id="submitBtn" type="submit" class="btn btn-primary">Submit Post</button>
+            <button id="runBtn" type="button" class="btn btn-secondary">Process Pending</button>
+            <button id="clearBtn" type="button" class="btn btn-ghost" title="Clear draft">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <details id="batchBox" class="card">
+        <summary>Batch Paste <span class="opt">(--- separated or JSON)</span></summary>
+        <div class="card-body">
+          <p class="hint">
+            Separate posts with a line containing <code>---</code>, or paste a JSON array of
+            <code>{postUrl, author, postedAt, rawText}</code>.
+          </p>
+          <textarea id="batchInput" rows="4" placeholder="Post 1 text...&#10;---&#10;Post 2 text..."></textarea>
+          <button id="submitBatchBtn" type="button" class="btn btn-secondary btn-full">Submit Batch</button>
+        </div>
+      </details>
+
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

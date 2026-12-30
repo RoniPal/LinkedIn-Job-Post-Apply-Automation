@@ -1,0 +1,19 @@
+Subject: Application for {{jobTitle}} — {{applicantName}}
+
+Dear Hiring Team,
+
+I came across the {{jobTitle}} position on LinkedIn and would like to apply.
+
+I have {{experienceDuration}} of experience building mobile and web applications. I have worked with **{{verifiedRelevantSkills}}**. {{highlightLine}}
+
+{{optionalPortfolioLine}}
+{{optionalGitHubLine}}
+
+I've attached my resume and would welcome the chance to discuss how I can contribute to your team.
+
+Thank you for your time and consideration.
+
+Best regards,
+{{applicantName}}
+{{optionalPhoneLine}}
+{{optionalEmailLine}}

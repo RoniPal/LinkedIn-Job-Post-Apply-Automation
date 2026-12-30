@@ -1,0 +1,22 @@
+{
+  "name": "linkedin-job-automation",
+  "version": "1.0.0",
+  "description": "Personal-use LinkedIn Posts hiring tracker and application automation backed by Google Sheets, Gemini, Gmail, and Telegram.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "dev": "node --watch --env-file=.env src/index.js",
+    "test": "node --test",
+    "auth:google": "node --env-file=.env scripts/google-auth.js",
+    "sheet:init": "node --env-file=.env scripts/init-sheet.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "express": "^5.1.0",
+    "googleapis": "^148.0.0"
+  }
+}

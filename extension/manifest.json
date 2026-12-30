@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "LinkedIn Hiring Post Submitter",
+  "version": "1.0.0",
+  "description": "Manually submit LinkedIn hiring posts to your local job automation server.",
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Submit Hiring Post"
+  }
+}
