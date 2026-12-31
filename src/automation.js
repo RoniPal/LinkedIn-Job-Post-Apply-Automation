@@ -38,8 +38,7 @@ function shouldNotifyForRecord(rec) {
   const hasPhone = Boolean(rec.phone);
   const hasWebsite = Boolean(rec.website);
   const hasEmail = Boolean(rec.email);
-  const hasUrl = Boolean(rec.post_url);
-  return hasPhone || hasWebsite || (!hasEmail && !hasPhone && !hasWebsite && !hasUrl);
+  return hasPhone || hasWebsite || !hasEmail;
 }
 
 export class AutomationEngine {

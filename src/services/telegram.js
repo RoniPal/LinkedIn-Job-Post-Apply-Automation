@@ -29,14 +29,25 @@ export function formatTelegramJobMessage(record) {
   }
   if (record.post_url) {
     const safePost = validateSafeHttpUrl(record.post_url);
-    if (safePost) lines.push(`LinkedIn: ${safePost}`);
+    if (safePost) {
+      const label = safePost.includes('linkedin.com') || safePost.includes('lnkd.in')
+        ? 'LinkedIn'
+        : record.portal_name
+          ? `Source (${record.portal_name})`
+          : 'Post';
+      lines.push(`${label}: ${safePost}`);
+    }
   }
-  const hasAnyContact = Boolean(record.email || record.phone || record.website || record.post_url);
-  lines.push(
-    hasAnyContact
-      ? 'Additional contact methods available — manual action only.'
-      : 'No email, phone, website, or URL found — manual follow-up needed.'
-  );
+  const hasDirectContact = Boolean(record.phone || record.website);
+  if (hasDirectContact) {
+    lines.push('Additional contact methods available — manual action only.');
+  } else if (!record.email) {
+    lines.push(
+      record.post_url
+        ? 'No email, phone, or website found — open the link to apply manually.'
+        : 'No email, phone, website, or URL found — manual follow-up needed.'
+    );
+  }
 
   return lines.join('\n');
 }
@@ -50,7 +61,11 @@ export function buildInlineKeyboard(record) {
     buttons.push({ text: 'Visit website', url: safeWebsite });
   }
   if (safeLinkedIn) {
-    buttons.push({ text: 'View LinkedIn post', url: safeLinkedIn });
+    const isLinkedIn = safeLinkedIn.includes('linkedin.com') || safeLinkedIn.includes('lnkd.in');
+    buttons.push({
+      text: isLinkedIn ? 'View LinkedIn post' : 'View job post',
+      url: safeLinkedIn,
+    });
   }
 
   if (buttons.length === 0) return undefined;
