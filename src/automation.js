@@ -6,6 +6,7 @@ import { buildChildJobId, evaluateJobEligibility, evaluatePostRecency } from './
 import { formatDailyReportMessage } from './services/telegram.js';
 import {
   canonicalizePostUrl,
+  detectPortalName,
   extractPostedAtFromText,
   extractPostId,
   formatIst,
@@ -161,7 +162,12 @@ export class AutomationEngine {
       existingPostIds.add(postId);
       existingJobIds.add(jobId);
 
+      const portalName =
+        String(rawPost?.portalName || '').trim().slice(0, 100) ||
+        detectPortalName(canonicalUrl || rawUrl);
+
       const record = {
+        portal_name: portalName,
         job_id: jobId,
         post_id: postId,
         post_url: canonicalUrl || '',
@@ -406,6 +412,7 @@ export class AutomationEngine {
           .slice(-20)
           .map((r) => ({
             jobId: r.job_id,
+            portalName: r.portal_name || '',
             jobTitle: r.job_title || '(Role not extracted)',
             companyName: r.company_name || '',
             experienceText: r.experience_text || '',

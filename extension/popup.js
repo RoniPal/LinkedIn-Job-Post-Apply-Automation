@@ -151,7 +151,7 @@ function renderActivityList(log) {
     top.appendChild(pill);
     card.appendChild(top);
 
-    const metaParts = [item.companyName, item.experienceText, item.source, item.time].filter(Boolean);
+    const metaParts = [item.portalName, item.companyName, item.experienceText, item.time].filter(Boolean);
     if (metaParts.length > 0) {
       card.appendChild(makeEl('div', 'act-meta', metaParts.join(' · ')));
     }
@@ -386,7 +386,8 @@ async function triggerRun() {
 
     const entries = (Array.isArray(data.items) ? data.items : []).map((item) => ({
       time: nowLabel(),
-      source: 'Manual run',
+      source: item.portalName || 'Manual run',
+      portalName: item.portalName || '',
       eligibility: item.eligibility,
       jobTitle: item.jobTitle || '(Role not extracted)',
       companyName: item.companyName || '',

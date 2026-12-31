@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canonicalizePostUrl,
+  detectPortalName,
   extractPostedAtFromText,
   extractPostId,
   formatIst,
@@ -374,6 +375,39 @@ I have {{experienceDuration}} of experience.
   assert.ok(html.includes('<strong>Bold line</strong>'));
   assert.ok(!html.includes('<script>'));
   assert.equal(stripBoldMarkers('**Bold line**'), 'Bold line');
+
+  // Portal detection and dynamic company/portal sentence
+  assert.equal(detectPortalName('https://www.linkedin.com/search/results/content/?keywords=rn'), 'LinkedIn');
+  assert.equal(detectPortalName('https://www.naukri.com/job-listings-123'), 'Naukri');
+  assert.equal(detectPortalName('https://wellfound.com/jobs/999'), 'Wellfound');
+  assert.equal(detectPortalName('https://jobs.acme.io/role'), 'jobs.acme.io');
+  assert.equal(detectPortalName(''), '');
+
+  const portalTpl = 'I came across the {{jobTitle}} position{{companyPhrase}}{{portalPhrase}} and would like to apply.';
+  const withBoth = renderEmailTemplate(portalTpl, {
+    job: { job_title: 'React Native Developer', company_name: 'Acme', portal_name: 'Naukri' },
+    applicant: { name: 'Candidate' },
+  });
+  assert.equal(
+    withBoth.body.trim(),
+    'I came across the React Native Developer position at Acme on Naukri and would like to apply.'
+  );
+  const noCompany = renderEmailTemplate(portalTpl, {
+    job: { job_title: 'React Native Developer', company_name: '', portal_name: 'Wellfound' },
+    applicant: { name: 'Candidate' },
+  });
+  assert.equal(
+    noCompany.body.trim(),
+    'I came across the React Native Developer position on Wellfound and would like to apply.'
+  );
+  const neither = renderEmailTemplate(portalTpl, {
+    job: { job_title: 'React Native Developer', company_name: '', portal_name: '' },
+    applicant: { name: 'Candidate' },
+  });
+  assert.equal(
+    neither.body.trim(),
+    'I came across the React Native Developer position and would like to apply.'
+  );
 });
 
 test('Telegram formatting includes safe buttons only and preserves spreadsheet formula strings inertly', () => {
@@ -415,7 +449,7 @@ test('SheetsService initializes headers with RAW mode, refuses mismatched header
       },
       values: {
         get: async ({ range }) => {
-          if (range.endsWith('!A1:T1')) {
+          if (range.endsWith('!A1:U1')) {
             return { data: { values: store.length > 0 ? [store[0]] : [] } };
           }
           return { data: { values: store.map((r) => [...r]) } };

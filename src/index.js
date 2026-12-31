@@ -145,6 +145,7 @@ export function createApp({ config, engine }) {
       const rawText = typeof p.rawText === 'string' ? p.rawText : '';
       const author = typeof p.author === 'string' ? p.author : '';
       const postUrl = typeof p.postUrl === 'string' ? p.postUrl : '';
+      const portalName = typeof p.portalName === 'string' ? p.portalName.trim().slice(0, 100) : '';
       const postedAt = p.postedAt === null || p.postedAt === undefined ? '' : String(p.postedAt);
 
       if (rawText.length > MAX_POST_TEXT_CHARS) {
@@ -156,7 +157,7 @@ export function createApp({ config, engine }) {
       if (postUrl.length > MAX_URL_CHARS) {
         return res.status(400).json({ error: `posts[${i}].postUrl exceeds ${MAX_URL_CHARS} chars.` });
       }
-      normalized.push({ postUrl, author, rawText, postedAt });
+      normalized.push({ postUrl, portalName, author, rawText, postedAt });
     }
 
     try {

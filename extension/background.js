@@ -2,6 +2,64 @@ const DEFAULT_SERVER_URL = 'http://127.0.0.1:4000';
 const MENU_ID = 'send-to-hiring-tracker';
 const MAX_ACTIVITY_ITEMS = 10;
 
+const KNOWN_PORTALS = [
+  ['linkedin.com', 'LinkedIn'],
+  ['lnkd.in', 'LinkedIn'],
+  ['naukri.com', 'Naukri'],
+  ['wellfound.com', 'Wellfound'],
+  ['angel.co', 'Wellfound'],
+  ['indeed.com', 'Indeed'],
+  ['indeed.co.in', 'Indeed'],
+  ['glassdoor.com', 'Glassdoor'],
+  ['glassdoor.co.in', 'Glassdoor'],
+  ['internshala.com', 'Internshala'],
+  ['instahyre.com', 'Instahyre'],
+  ['cutshort.io', 'Cutshort'],
+  ['hirist.tech', 'Hirist'],
+  ['hirist.com', 'Hirist'],
+  ['foundit.in', 'Foundit'],
+  ['monsterindia.com', 'Foundit'],
+  ['monster.com', 'Monster'],
+  ['workatastartup.com', 'Y Combinator'],
+  ['ycombinator.com', 'Y Combinator'],
+  ['x.com', 'X'],
+  ['twitter.com', 'X'],
+  ['reddit.com', 'Reddit'],
+  ['stackoverflow.com', 'Stack Overflow'],
+  ['hiring.cafe', 'HiringCafe'],
+  ['remotive.com', 'Remotive'],
+  ['remoteok.com', 'RemoteOK'],
+  ['arbeitnow.com', 'Arbeitnow'],
+  ['dice.com', 'Dice'],
+  ['ziprecruiter.com', 'ZipRecruiter'],
+  ['shine.com', 'Shine'],
+  ['timesjobs.com', 'TimesJobs'],
+  ['hirect.in', 'Hirect'],
+  ['apna.co', 'Apna'],
+  ['unstop.com', 'Unstop'],
+  ['greenhouse.io', 'Greenhouse'],
+  ['lever.co', 'Lever'],
+  ['ashbyhq.com', 'Ashby'],
+  ['myworkdayjobs.com', 'Workday'],
+  ['workday.com', 'Workday'],
+];
+
+function detectPortalName(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  let parsed;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    return '';
+  }
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+  if (!host) return '';
+  for (const [domain, label] of KNOWN_PORTALS) {
+    if (host === domain || host.endsWith(`.${domain}`)) return label;
+  }
+  return host;
+}
+
 function normalizeServerUrl(url) {
   const trimmed = (url || DEFAULT_SERVER_URL).trim().replace(/\/+$/, '');
   const parsed = new URL(trimmed);
@@ -98,6 +156,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 
   const rawPageUrl = info.pageUrl || tab?.url || '';
+  const portalName = detectPortalName(rawPageUrl);
   // Don't attach generic LinkedIn search/feed URLs as a post permalink
   let postUrl = rawPageUrl;
   try {
@@ -109,7 +168,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     postUrl = '';
   }
   flashBadge('...', '#0a66c2', 'Saving selected post to Google Sheets...', 0);
-  await setActivityState('SAVING', 'Saving selected post to Google Sheets...', snippet);
+  await setActivityState('SAVING', `Saving post${portalName ? ` from ${portalName}` : ''} to Google Sheets...`, snippet);
 
   try {
     const res = await fetch(`${base}/api/posts`, {
@@ -119,7 +178,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
         Authorization: `Bearer ${apiToken}`,
       },
       body: JSON.stringify({
-        posts: [{ postUrl, author: '', postedAt: '', rawText }],
+        posts: [{ postUrl, portalName, author: '', postedAt: '', rawText }],
       }),
     });
 
@@ -235,7 +294,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
     const entries = (Array.isArray(runData.items) ? runData.items : []).map((item) => ({
       time: nowLabel(),
-      source: 'Right-click',
+      source: item.portalName || portalName || 'Right-click',
+      portalName: item.portalName || portalName || '',
       eligibility: item.eligibility,
       jobTitle: item.jobTitle || '(Role not extracted)',
       companyName: item.companyName || '',

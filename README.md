@@ -2,7 +2,7 @@
 
 A lightweight, personal-use **JavaScript (ESM)** automation tool backed by **Google Sheets** (sole persistent data store), **Gemini API** (with 3-model fast fallback), **Gmail API**, **Telegram Bot API**, and a minimal **Chrome Manifest V3 extension**.
 
-Highlight any hiring post on LinkedIn → right-click **Send to Hiring Tracker** → the local server extracts details, saves a clean row in Google Sheets, emails your PDF resume when an application email is listed (with HTML bold & clickable links), and notifies you on Telegram whenever a phone/website is present — or when no contact info is found at all.
+Highlight any hiring post on **LinkedIn, Naukri, Wellfound, Indeed, Glassdoor, Internshala, or any job site** → right-click **Send to Hiring Tracker** → the extension auto-detects the portal name, the local server extracts details, saves a clean row in Google Sheets, emails your PDF resume when an application email is listed (dynamically naming the company & portal), and notifies you on Telegram whenever a phone/website is present — or when no contact info is found at all.
 
 > **Important notes**
 > - No automated LinkedIn scraping, scrolling, or login/CAPTCHA bypass. Post submission is user-triggered via right-click or the popup.
@@ -14,7 +14,7 @@ Highlight any hiring post on LinkedIn → right-click **Send to Hiring Tracker**
 
 ```mermaid
 flowchart LR
-  A["LinkedIn Posts (Past 24h)"] --> B["Chrome Extension (Right-click or Popup)"]
+  A["Job Sites (LinkedIn, Naukri, Wellfound, etc.)"] --> B["Chrome Extension (Right-click or Popup)"]
   B --> C["Local Express API (127.0.0.1:4000)"]
   C --> D["Google Sheets (Save PENDING row)"]
   D --> E["Gemini Extraction (3-model fallback)"]
@@ -40,6 +40,7 @@ flowchart LR
   - **Auto-saved popup drafts**: Clicking outside the popup won't wipe what you typed or pasted.
   - **Live Activity Feed**: Real-time banner + last 10 processed items showing job title, company, decision pill (`ELIGIBLE`, `REVIEW`, `DUPLICATE`, `INTERNAL_FAILURE`, `ERROR`), reason, and Email / Telegram chips.
   - **Batch paste**: Submit multiple posts separated by `---` or as a JSON array.
+  - **Multi-portal detection**: Automatically identifies 30+ job sites (`LinkedIn`, `Naukri`, `Wellfound`, `Indeed`, `Glassdoor`, `Internshala`, `Instahyre`, `Cutshort`, `Hirist`, `Foundit`, `Y Combinator`, `X`, `Reddit`, `RemoteOK`, `Remotive`, `Greenhouse`, `Lever`, `Ashby`, `Workday`, etc.) — or falls back to the clean hostname — and stores it in column `A` (`portal_name`).
   - **Search URL safe**: Generic LinkedIn `/search/` and `/feed/` URLs are ignored for deduplication so multiple posts on the same search page never collide.
 - **3-Model Gemini Fallback Chain**:
   - Tries `GEMINI_MODEL` first, then up to 2 fallback models from `GEMINI_FALLBACK_MODELS` within `500ms` on failure.
@@ -51,15 +52,15 @@ flowchart LR
   - Safety guards stay active: exact-vacancy dedup, contact verification, portal-only / no-email instruction blocking, daily cap, dry-run, and emergency stop.
 - **Gmail Sending & Safe Reconciliation**:
   - Sends **`multipart/alternative`** (`text/plain` + HTML with real **`**bold**`** rendering and clickable links) + PDF resume attachment inside `multipart/mixed`.
-  - Template placeholders: `{{jobTitle}}`, `{{applicantName}}`, `{{experienceDuration}}`, `{{verifiedRelevantSkills}}`, `{{highlightLine}}` (`APPLICANT_HIGHLIGHT`), `{{optionalPortfolioLine}}`, `{{optionalGitHubLine}}`, `{{optionalPhoneLine}}`, `{{optionalEmailLine}}`, `{{companyPhrase}}`.
+  - Template placeholders: `{{jobTitle}}`, `{{applicantName}}`, `{{experienceDuration}}`, `{{verifiedRelevantSkills}}`, `{{highlightLine}}` (`APPLICANT_HIGHLIGHT`), `{{companyPhrase}}` (`" at Company"` when known), `{{portalName}}`, `{{portalPhrase}}` (`" on LinkedIn"` / `" on Naukri"` when known), `{{optionalPortfolioLine}}`, `{{optionalGitHubLine}}`, `{{optionalPhoneLine}}`, `{{optionalEmailLine}}`.
   - CR/LF header injection protection.
   - Adds a unique `X-Job-Attempt-Id` header and reconciles uncertain/timed-out sends against Gmail Sent (falling back to Sent metadata scan because Gmail replaces outgoing `Message-ID` headers) — never blindly resends.
 - **Independent Telegram Alerts**:
   - Triggers when **`phone`** or **`website`** is present (even when an email was sent or failed), **or** when **no email, phone, website, or URL** is found.
   - Safe inline URL buttons only, copyable phone text, detailed network-error reporting, and safe retry for pre-connect DNS/connection blips.
-- **Google Sheets Store (Clean 12-Column View)**:
-  - **12 visible columns (`A:L`)**: `job_title`, `company_name`, `experience_text`, `location`, `work_mode`, `email`, `phone`, `website`, `description` (full raw post text), `email_status`, `notification_status`, `last_error`.
-  - **8 hidden system columns (`M:T`)**: `job_id`, `post_id`, `vacancy_key`, `email_attempt_id`, `raw_text`, `post_url`, `eligibility`, `applied_at`.
+- **Google Sheets Store (Clean 13-Column View)**:
+  - **13 visible columns (`A:M`)**: `portal_name`, `job_title`, `company_name`, `experience_text`, `location`, `work_mode`, `email`, `phone`, `website`, `description` (full raw post text), `email_status`, `notification_status`, `last_error`.
+  - **8 hidden system columns (`N:U`)**: `job_id`, `post_id`, `vacancy_key`, `email_attempt_id`, `raw_text`, `post_url`, `eligibility`, `applied_at`.
   - Uses `RAW` value input to prevent formula injection and preserve phone numbers as text.
   - Automatically applies frozen bold header, column widths, clipped text, hidden system columns, and conditional color highlights.
   - Fails closed if Google Sheets cannot be read or updated before sending an email.
@@ -209,7 +210,7 @@ Restart `npm start`. To trigger an **emergency stop**, set `SYSTEM_ENABLED=false
 All endpoints bind strictly to `127.0.0.1`:
 
 - `GET /api/status` — health, mode, processing flag, live model/fallback notice, and last run summary (no secrets).
-- `POST /api/posts` *(Bearer token required)* — accepts `{ posts: [{ postUrl, author, rawText, postedAt }] }` (max 50 posts / `256kb`). Writes to Sheets before returning accepted/duplicate/rejected counts.
+- `POST /api/posts` *(Bearer token required)* — accepts `{ posts: [{ postUrl, portalName, author, rawText, postedAt }] }` (max 50 posts / `256kb`). Writes to Sheets before returning accepted/duplicate/rejected counts.
 - `POST /api/run` *(Bearer token required)* — processes pending rows; returns `items`, `fallbackEvents`, and `internalFailures`. Returns HTTP `409` if already running.
 
 ## Project Structure
@@ -232,7 +233,7 @@ src/
   index.js             # Minimal localhost Express API server
   services/
     google-auth.js     # OAuth2 client & scope definitions
-    sheets.js          # Google Sheets API v4 (12 visible + 8 hidden cols) + mock
+    sheets.js          # Google Sheets API v4 (13 visible + 8 hidden cols) + mock
     gemini.js          # @google/genai structured extraction + 3-model fallback
     gmail.js           # HTML + plain MIME builder, PDF attachment, reconciliation
     telegram.js        # Native fetch alerts, inline buttons, safe connect retry

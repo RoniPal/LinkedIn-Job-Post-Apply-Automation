@@ -3,6 +3,7 @@ import { createOAuth2Client } from './google-auth.js';
 import { nowIst, sanitizeSheetCell, withRetry } from '../utils.js';
 
 export const VISIBLE_COLUMNS = [
+  'portal_name',
   'job_title',
   'company_name',
   'experience_text',
@@ -34,6 +35,7 @@ export const SYSTEM_COLUMNS = [
 export const JOB_COLUMNS = [...VISIBLE_COLUMNS, ...SYSTEM_COLUMNS];
 
 const VISIBLE_COLUMN_WIDTHS = [
+  115, // portal_name
   190, // job_title
   160, // company_name
   115, // experience_text

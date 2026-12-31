@@ -2,7 +2,7 @@ Subject: Application for {{jobTitle}} — {{applicantName}}
 
 Dear Hiring Team,
 
-I came across the {{jobTitle}} position on LinkedIn and would like to apply.
+I came across the {{jobTitle}} position{{companyPhrase}}{{portalPhrase}} and would like to apply.
 
 I have {{experienceDuration}} of experience building mobile and web applications. I have worked with **{{verifiedRelevantSkills}}**. {{highlightLine}}
 

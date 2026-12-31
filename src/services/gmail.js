@@ -59,6 +59,8 @@ export function renderEmailTemplate(templateText, { job, applicant, companyIsFal
   const applicantName = stripCrlf(applicant.name || 'Candidate');
   const company = stripCrlf(job.company_name || '');
   const companyPhrase = !companyIsFallback && company ? ` at ${company}` : '';
+  const portalName = stripCrlf(job.portal_name || '');
+  const portalPhrase = portalName ? ` on ${portalName}` : '';
   const recruiterOrHiringTeam = 'Hiring Team';
 
   const verifiedSkills = Array.isArray(applicant.skills) && applicant.skills.length > 0
@@ -85,6 +87,8 @@ export function renderEmailTemplate(templateText, { job, applicant, companyIsFal
     .replaceAll('{{applicantName}}', applicantName)
     .replaceAll('{{recruiterOrHiringTeam}}', recruiterOrHiringTeam)
     .replaceAll('{{companyPhrase}}', companyPhrase)
+    .replaceAll('{{portalName}}', portalName)
+    .replaceAll('{{portalPhrase}}', portalPhrase)
     .replaceAll('{{verifiedRelevantSkills}}', verifiedSkills)
     .replaceAll('{{experienceDuration}}', experienceDuration)
     .replaceAll('{{highlightLine}}', highlightLine)
